@@ -16,6 +16,19 @@
   border-color: var(--color-primary);
 }
 
+.product-card__media {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--color-border);
+}
+
+.product-card__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .product-card__body {
   flex: 1;
   padding: 1.25rem;
@@ -73,7 +86,7 @@
 }
 
 .product-card__price {
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   font-weight: 800;
-  color: var(--color-primary);
+  color: var(--color-primary-d);
 }

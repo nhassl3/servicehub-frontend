@@ -4,6 +4,7 @@
     "how": "How it works",
     "sellers": "For sellers",
     "menu": "Menu",
+    "close": "Close menu",
     "language": "Page language"
   },
   "hero": {
@@ -12,10 +13,24 @@
     "description": "Find ready-to-use APIs, parsers and scripts from developers who build them.",
     "placeholder": "What are you looking for?",
     "searchLabel": "Search the tool catalog",
-    "examples": "Try",
+    "fast": "Fast",
+    "secure": "Secure",
+    "held": "Funds held",
     "api": "Exchange rate API",
     "parser": "Price parser",
     "script": "Excel script"
+  },
+  "market": {
+    "title": "About ServiceHub",
+    "description": "ServiceHub is a marketplace for tools built by independent developers. Browse APIs, compare parsers and buy scripts for recurring tasks. Developers can submit their own tools for review and sell them in the catalog."
+  },
+  "live": {
+    "products": "Top products",
+    "reviews": "Customer testimonials",
+    "loading": "Loading…",
+    "noProducts": "No products are available yet.",
+    "noReviews": "No written reviews are available yet.",
+    "error": "This section could not be loaded."
   },
   "catalog": {
     "title": "Explore the catalog",
@@ -36,6 +51,8 @@
     "delivered": "Order delivered"
   },
   "cases": {
+    "play": "Resume examples",
+    "pause": "Pause examples",
     "title": "What you can build",
     "previous": "Previous example",
     "next": "Next example",

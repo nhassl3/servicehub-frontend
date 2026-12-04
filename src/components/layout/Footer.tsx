@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { BiLogoTelegram } from 'react-icons/bi'
 import { BsTwitterX } from 'react-icons/bs'
 import { FaTiktok } from 'react-icons/fa6'
-import { FiAperture } from 'react-icons/fi'
 import { Link } from 'react-router-dom'
 import './Footer.css'
 
@@ -32,7 +31,7 @@ export function Footer({ previewControls }: { previewControls?: ReactNode }) {
       <div className="container footer__inner">
         <div className="footer__brand">
           <span className="footer__logo">
-            {preview && <FiAperture aria-hidden="true" />}
+            {preview && <img src="/servicehub.svg" width="28" height="28" alt="" />}
             <span>Service</span>
             <span style={{ color: 'var(--color-primary)' }}>Hub</span>
           </span>

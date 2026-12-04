@@ -32,6 +32,7 @@ export interface Product {
   category_id: number;
   title: string;
   description: string;
+  image_url?: string;
   price: number;
   tags: string[];
   status: 'active' | 'inactive' | 'draft';

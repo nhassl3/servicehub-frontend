@@ -1,23 +1,23 @@
-import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import i18n from 'i18next'
 import {
-  FiAperture, FiArrowDown, FiArrowLeft, FiArrowRight, FiArrowUpRight, FiBox,
+  FiArrowLeft, FiArrowRight, FiArrowUpRight, FiBox,
   FiCheck, FiCheckCircle, FiChevronRight, FiCode, FiDatabase, FiLock, FiMenu,
-  FiSearch, FiTerminal, FiX,
+  FiPause, FiPlay,
+  FiSearch,
+  FiShield,
+  FiTerminal, FiX,
+  FiZap,
 } from 'react-icons/fi'
 import { Link, useNavigate } from 'react-router-dom'
+import { HeroSky } from '../components/home-preview/HeroSky'
+import { MarketplaceHighlights } from '../components/home-preview/MarketplaceHighlights'
 import { ParticleArt, ParticleField } from '../components/home-preview/ParticleArt'
 import { Footer } from '../components/layout/Footer'
 import { useAuth } from '../context/AuthContext'
-import en from '../i18n/locales/en/homePreview.json'
-import ru from '../i18n/locales/ru/homePreview.json'
+import { LanguageSwitch, PreviewBrand } from '../components/home-preview/PreviewControls'
 import './HomePreview.css'
-
-// Keep the prototype's copy in its lazy-loaded route.
-i18n.addResourceBundle('en', 'homePreview', en)
-i18n.addResourceBundle('ru', 'homePreview', ru)
 
 const categories = [
   { key: 'api', slug: 'api-services', Icon: FiCode },
@@ -41,61 +41,67 @@ function searchUrl(query: string) {
   return query ? '/catalog?' + new URLSearchParams({ q: query }) : '/catalog'
 }
 
-function LanguageSwitch() {
-  const { t, i18n } = useTranslation('homePreview')
+function PreviewNav({ onNavigate }: { onNavigate?: () => void }) {
+  const { t } = useTranslation('homePreview')
+  const { isAuthenticated } = useAuth()
   return (
-    <div className="pv-lang" role="group" aria-label={t('nav.language')}>
-      {(['ru', 'en'] as const).map(language => (
-        <button key={language} type="button" lang={language} aria-label={language === 'ru' ? 'Русский' : 'English'}
-          aria-pressed={i18n.resolvedLanguage === language} onClick={() => void i18n.changeLanguage(language)}>
-          {language.toUpperCase()}
-        </button>
-      ))}
-    </div>
+    <nav className="pv-nav" aria-label={t('nav.label')}>
+      <Link to="/catalog" onClick={onNavigate}>{t('translation:header.catalog')}</Link>
+      <a href="#preview-about" onClick={onNavigate}>{t('nav.how')}</a>
+      <a href="#preview-seller" onClick={onNavigate}>{t('nav.sellers')}</a>
+      <Link className="pv-nav__account" to={isAuthenticated ? '/profile' : '/login'} onClick={onNavigate}>
+        {t(isAuthenticated ? 'translation:footer.profile' : 'translation:header.login')}
+        <FiArrowUpRight aria-hidden="true" />
+      </Link>
+    </nav>
   )
 }
 
 function PreviewHeader() {
   const { t } = useTranslation('homePreview')
-  const { isAuthenticated } = useAuth()
-  const [open, setOpen] = useState(false)
-  const menuButton = useRef<HTMLButtonElement>(null)
-  const firstLink = useRef<HTMLAnchorElement>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [scrolled, setScrolled] = useState(() => window.scrollY > 16)
 
   useEffect(() => {
-    if (open) firstLink.current?.focus({ preventScroll: true })
-  }, [open])
+    const desktop = window.matchMedia('(min-width: 768px)')
+    function closeDesktopMenu() {
+      if (desktop.matches && dialog.current?.open) dialog.current.close()
+    }
+    function updateBar() { setScrolled(window.scrollY > 16) }
+    updateBar()
+    window.addEventListener('scroll', updateBar, { passive: true })
+    desktop.addEventListener('change', closeDesktopMenu)
+    return () => {
+      window.removeEventListener('scroll', updateBar)
+      desktop.removeEventListener('change', closeDesktopMenu)
+    }
+  }, [])
+
+  const closeMenu = () => dialog.current?.close()
 
   return (
-    <header className="pv-header"
-      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
-      onKeyDown={event => {
-        if (open && event.key === 'Escape') {
-          setOpen(false)
-          menuButton.current?.focus()
-        }
-      }}>
-      <div className="pv-shell pv-header__inner">
-        <a className="pv-brand" href="#preview-top" onClick={() => setOpen(false)}>
-          <FiAperture aria-hidden="true" />ServiceHub
-        </a>
-        <nav className="pv-nav" id="preview-nav" aria-label={t('nav.label')} data-open={open}>
-          <Link ref={firstLink} to="/catalog" onClick={() => setOpen(false)}>{t('translation:header.catalog')}</Link>
-          <a href="#preview-about" onClick={() => setOpen(false)}>{t('nav.how')}</a>
-          <a href="#preview-seller" onClick={() => setOpen(false)}>{t('nav.sellers')}</a>
-        </nav>
+    <header className="pv-header">
+      <div className="pv-header__inner" data-scrolled={scrolled}>
+        <PreviewBrand />
         <div className="pv-header__actions">
+          <PreviewNav />
           <LanguageSwitch />
-          <Link className="pv-account" to={isAuthenticated ? '/profile' : '/login'}>
-            {t(isAuthenticated ? 'translation:footer.profile' : 'translation:header.login')}
-            <FiArrowUpRight aria-hidden="true" />
-          </Link>
-          <button className="pv-menu" type="button" ref={menuButton} aria-label={t('nav.menu')}
-            aria-controls="preview-nav" aria-expanded={open} onClick={() => setOpen(value => !value)}>
-            {open ? <FiX aria-hidden="true" /> : <FiMenu aria-hidden="true" />}
+        </div>
+        <button className="pv-menu" type="button" aria-label={t('nav.menu')} aria-haspopup="dialog"
+          aria-controls="preview-mobile-menu" onClick={() => dialog.current?.showModal()}>
+          <FiMenu aria-hidden="true" />
+        </button>
+      </div>
+      <dialog ref={dialog} className="pv-mobile-menu" id="preview-mobile-menu" aria-label={t('nav.label')}>
+        <div className="pv-mobile-menu__bar">
+          <PreviewBrand onClick={closeMenu} />
+          <button type="button" className="pv-menu" aria-label={t('nav.close')} onClick={closeMenu}>
+            <FiX aria-hidden="true" />
           </button>
         </div>
-      </div>
+        <PreviewNav onNavigate={closeMenu} />
+        <div className="pv-mobile-menu__footer"><LanguageSwitch /></div>
+      </dialog>
     </header>
   )
 }
@@ -103,6 +109,25 @@ function PreviewHeader() {
 function HeroSearch() {
   const { t } = useTranslation('homePreview')
   const navigate = useNavigate()
+  const [focused, setFocused] = useState(false)
+  const [phrase, setPhrase] = useState(0)
+  const [length, setLength] = useState(1)
+  const [erasing, setErasing] = useState(false)
+  const hint = t(`hero.${examples[phrase].query}`)
+  const reduced = useReducedMotion()
+  useEffect(() => {
+    if (focused || reduced) return
+    const complete = length >= hint.length
+    const timer = window.setTimeout(() => {
+      if (erasing && length <= 1) {
+        setErasing(false)
+        setPhrase(index => (index + 1) % examples.length)
+      } else if (erasing) setLength(value => value - 1)
+      else if (complete) setErasing(true)
+      else setLength(value => value + 1)
+    }, erasing ? 45 : complete ? 1500 : 95)
+    return () => window.clearTimeout(timer)
+  }, [focused, reduced, length, erasing, hint])
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -114,15 +139,11 @@ function HeroSearch() {
     <div className="pv-search">
       <form action="/catalog" role="search" onSubmit={submit}>
         <FiSearch aria-hidden="true" />
-        <input name="q" type="search" aria-label={t('hero.searchLabel')} placeholder={t('hero.placeholder')} />
+        <input name="q" type="search" aria-label={t('hero.searchLabel')}
+          onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+          placeholder={reduced ? hint : hint.slice(0, length)} />
         <button className="pv-button" type="submit">{t('translation:home.search')}<FiArrowRight aria-hidden="true" /></button>
       </form>
-      <div className="pv-search__examples">
-        <span>{t('hero.examples')}</span>
-        {examples.map(({ query }) => (
-          <Link key={query} to={searchUrl(t(`hero.${query}`))}>{t(`hero.${query}`)}</Link>
-        ))}
-      </div>
     </div>
   )
 }
@@ -175,7 +196,7 @@ function BuyingGuide() {
       </div>
       <div className="pv-stage" id="preview-order">
         <div className="pv-ticket">
-          <div className="pv-ticket__brand"><FiAperture aria-hidden="true" />ServiceHub</div>
+          <div className="pv-ticket__brand"><img src="/servicehub.svg" width="20" height="20" alt="" /><div>Service<span>Hub</span></div></div>
           <p className="pv-ticket__caption">{t('how.sample')}</p>
           <h3>{t('how.product')}</h3>
           <ol className="pv-ticket__timeline">
@@ -192,25 +213,57 @@ function BuyingGuide() {
   )
 }
 
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReduced(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+  return reduced
+}
+
 function UseCases() {
   const { t } = useTranslation('homePreview')
   const [active, setActive] = useState(0)
   const example = examples[active]
+  const [paused, setPaused] = useState(false)
+  const reduced = useReducedMotion()
+  const section = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const element = section.current
+    if (!element || reduced || paused) return
+    let timer: number
+    const observer = new IntersectionObserver(([entry]) => {
+      window.clearInterval(timer)
+      if (entry.isIntersecting) timer = window.setInterval(() => {
+        if (!document.hidden && !element.querySelector('.pv-text-link:focus')) {
+          setActive(index => (index + 1) % examples.length)
+        }
+      }, 2000)
+    })
+    observer.observe(element)
+    return () => { observer.disconnect(); window.clearInterval(timer) }
+  }, [paused, reduced])
 
   function move(direction: number) {
     setActive(index => (index + direction + examples.length) % examples.length)
   }
 
   return (
-    <section className="pv-cases pv-shell" id="preview-reviews" aria-labelledby="preview-cases-title" tabIndex={-1}>
+    <section className="pv-cases pv-shell" ref={section} id="preview-reviews" aria-labelledby="preview-cases-title" tabIndex={-1}>
       <h2 id="preview-cases-title">{t('cases.title')}</h2>
       <div className="pv-cases__body">
-        <div id="preview-example" aria-live="polite" aria-atomic="true">
+        <div id="preview-example" aria-live={paused || reduced ? 'polite' : 'off'} aria-atomic="true">
           <p className="pv-cases__text" key={example.key}>{t(`cases.${example.key}`)}</p>
         </div>
         <div className="pv-cases__actions">
           <Link className="pv-text-link" to={searchUrl(t(`hero.${example.query}`))}>{t('cases.find')}<FiArrowUpRight aria-hidden="true" /></Link>
           <div className="pv-cases__controls">
+            {!reduced && <button type="button" aria-label={t(paused ? 'cases.play' : 'cases.pause')} onClick={() => setPaused(value => !value)}>
+              {paused ? <FiPlay /> : <FiPause />}
+            </button>}
             <button type="button" aria-label={t('cases.previous')} aria-controls="preview-example" onClick={() => move(-1)}><FiArrowLeft /></button>
             <span aria-hidden="true">{active + 1} / {examples.length}</span>
             <button type="button" aria-label={t('cases.next')} aria-controls="preview-example" onClick={() => move(1)}><FiArrowRight /></button>
@@ -225,8 +278,14 @@ export function HomePreview() {
   const { t, i18n } = useTranslation('homePreview')
   const { user } = useAuth()
   const seller = user?.role === 'seller'
+  const main = useRef<HTMLElement>(null)
 
   useEffect(() => {
+    const sections = main.current?.querySelectorAll(':scope > section')
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.toggleAttribute('data-entered', entry.isIntersecting)
+    }, { rootMargin: '0px 0px -5% 0px' })
+    sections?.forEach(section => observer.observe(section))
     // Vite loads this route lazily, after the browser's initial fragment lookup.
     const { hash } = window.location
     if (hash.startsWith('#preview-')) {
@@ -234,15 +293,15 @@ export function HomePreview() {
       target?.focus({ preventScroll: true })
       target?.scrollIntoView({ behavior: 'instant' })
     }
+    return () => observer.disconnect()
   }, [])
 
   return (
     <div className="pv" id="preview-top" lang={i18n.resolvedLanguage}>
       <PreviewHeader />
-      <main>
+      <main ref={main}>
         <section className="pv-hero" aria-labelledby="preview-title">
-          <ParticleField />
-          <div className="pv-hero__art" aria-hidden="true"><ParticleArt shape="hub" /></div>
+          <HeroSky />
           <div className="pv-shell pv-hero__inner">
             <div className="pv-hero__copy">
               <h1 id="preview-title">{t('hero.first')}<br />{t('hero.second')}</h1>
@@ -250,9 +309,16 @@ export function HomePreview() {
               <HeroSearch />
             </div>
           </div>
-          <a className="pv-hero__down" href="#preview-products" aria-label={t('catalog.title')}><FiArrowDown aria-hidden="true" /></a>
+          <ul className="pv-promises">
+            <li><FiZap />{t('hero.fast')}</li><li><FiShield />{t('hero.secure')}</li><li><FiLock />{t('hero.held')}</li>
+          </ul>
+        </section>
+        <section className="pv-market pv-shell" aria-labelledby="preview-market-title">
+          <div><h2 id="preview-market-title">{t('market.title')}</h2><p>{t('market.description')}</p></div>
+          <div className="pv-market__art"><ParticleArt shape="hub" /></div>
         </section>
         <CatalogShowcase />
+        <MarketplaceHighlights />
         <BuyingGuide />
         <UseCases />
         <section className="pv-seller" id="preview-seller" aria-labelledby="preview-seller-title" tabIndex={-1}>
