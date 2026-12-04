@@ -11,15 +11,20 @@ import './ProductCard.css'
 
 interface Props {
   product: Product;
+  slug?: string;
+  coverFallback?: string;
 }
 
-export function ProductCard({ product, slug }: Props & { slug?: string }) {
+export function ProductCard({ product, slug, coverFallback }: Props) {
   const { t } = useTranslation();
   const { exchangeRates } = useCurrencyConverter();
   const { addItem } = useCart();
   const { isAuthenticated } = useAuth();
 
   const [error, setError] = useState<string | null>(null);
+  const [failedImage, setFailedImage] = useState<string>();
+  const productImage = product.image_url?.trim();
+  const coverImage = coverFallback && (productImage && productImage !== failedImage ? productImage : coverFallback);
 
   const currency = t('common.currency');
 
@@ -41,14 +46,26 @@ export function ProductCard({ product, slug }: Props & { slug?: string }) {
     <>
     <Notification message={error || 'Failed to add item to cart'} type="error" visible={!!error} onClose={() => setError(null)} />
     <Link to={`/products/${product.id}`} className="product-card">
+      {coverImage && (
+        <div className="product-card__media">
+          <img
+            className="product-card__image"
+            src={coverImage}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onError={coverImage === productImage ? () => setFailedImage(coverImage) : undefined}
+          />
+        </div>
+      )}
       <div className="product-card__body">
-        <div className="product-card__category-id">{slug}</div>
+        {slug && <div className="product-card__category-id">{slug}</div>}
         <h3 className="product-card__title">{product.title}</h3>
         <p className="product-card__description">
           {product.description.slice(0, 120)}{product.description.length > 120 ? '…' : ''}
         </p>
 
-        {product.tags.length > 0 && (
+        {product.tags?.length > 0 && (
           <div className="product-card__tags">
             {product.tags.slice(0, 3).map((tag) => (
               <span key={tag} className="badge badge-primary">{tag}</span>

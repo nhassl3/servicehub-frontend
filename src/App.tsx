@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/layout/Layout'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
@@ -63,10 +63,7 @@ function AppRoutes() {
       )}
       <Route element={<Layout />}>
         {/* Public */}
-        <Route index element={<>
-          {import.meta.env.DEV && <div className="container"><Link className="btn btn-secondary" to="/preview/2.0">Открыть прототип ServiceHub 2.0</Link></div>}
-          <HomePage />
-        </>} />
+        <Route index element={<HomePage />} />
         <Route path="catalog" element={<CatalogPage />} />
         <Route path="products/:id" element={<ProductDetailPage />} />
         <Route path="sellers/:username" element={<SellerProfilePage />} />
