@@ -1,4 +1,10 @@
 {
+  "auth": {
+    "loginTitle": "Sign in",
+    "registerTitle": "Create an account",
+    "welcomeBack": "Welcome back",
+    "welcome": "Welcome to the modern marketplace for digital services"
+  },
   "nav": {
     "label": "Homepage navigation",
     "how": "How it works",

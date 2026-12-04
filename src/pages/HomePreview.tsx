@@ -49,7 +49,7 @@ function PreviewNav({ onNavigate }: { onNavigate?: () => void }) {
       <Link to="/catalog" onClick={onNavigate}>{t('translation:header.catalog')}</Link>
       <a href="#preview-about" onClick={onNavigate}>{t('nav.how')}</a>
       <a href="#preview-seller" onClick={onNavigate}>{t('nav.sellers')}</a>
-      <Link className="pv-nav__account" to={isAuthenticated ? '/profile' : '/login'} onClick={onNavigate}>
+      <Link className="pv-nav__account" to={isAuthenticated ? '/profile' : '/preview/2.0/login'} onClick={onNavigate}>
         {t(isAuthenticated ? 'translation:footer.profile' : 'translation:header.login')}
         <FiArrowUpRight aria-hidden="true" />
       </Link>

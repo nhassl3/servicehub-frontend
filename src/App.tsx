@@ -29,6 +29,10 @@ const HomePreview = import.meta.env.DEV
   ? lazy(() => import('./pages/HomePreview').then(({ HomePreview }) => ({ default: HomePreview })))
   : null
 
+const AuthPreview = import.meta.env.DEV
+  ? lazy(() => import('./pages/AuthPreview').then(({ AuthPreview }) => ({ default: AuthPreview })))
+  : null
+
 // Guard: redirect to /login if not authenticated, or to /verify-email if email not verified
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading, isEmailVerified } = useAuth();
@@ -61,6 +65,10 @@ function AppRoutes() {
       {HomePreview && (
         <Route path="preview/2.0" element={<Suspense><HomePreview /></Suspense>} />
       )}
+      {AuthPreview && (['login', 'register'] as const).map(mode => (
+        <Route key={mode} path={`preview/2.0/${mode}`}
+          element={<RequireGuest><Suspense><AuthPreview mode={mode} /></Suspense></RequireGuest>} />
+      ))}
       <Route element={<Layout />}>
         {/* Public */}
         <Route index element={<HomePage />} />

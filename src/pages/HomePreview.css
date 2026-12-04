@@ -467,7 +467,7 @@ html:has(.pv-mobile-menu[open]) { overflow: hidden; }
   .pv-cases__actions { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.pv) {
+  html:has(#preview-top) {
     scroll-behavior: smooth;
     scroll-snap-type: y mandatory;
   }

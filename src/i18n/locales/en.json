@@ -238,6 +238,7 @@
     "next": "Next \u2192"
   },
   "login": {
+    "or": "or",
     "title": "Welcome back",
     "subtitle": "Sign in to your ServiceHub account",
     "username": "Username",
