@@ -244,12 +244,14 @@
     "next": "Далее →"
   },
   "login": {
+    "or": "или",
     "title": "Добро пожаловать",
     "subtitle": "Войдите в свой аккаунт ServiceHub",
     "username": "Имя пользователя",
     "password": "Пароль",
     "signIn": "Войти",
     "signingIn": "Вход…",
+    "oauthFailed": "Не удалось войти через Яндекс.",
     "noAccount": "Нет аккаунта?",
     "signUp": "Зарегистрироваться",
     "invalidCredentials": "Неверный логин или пароль",

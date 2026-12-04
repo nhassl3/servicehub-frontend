@@ -10,7 +10,7 @@ const VERIFY_EMAIL_KEY = 2;
 const SENT_KEY = 'sh_verify_email_sent';
 
 export function EmailVerificationPage() {
-  const { user, setUser } = useAuth();
+  const { user, setUser, refreshUser } = useAuth();
   const { t } = useTranslation();
   const [digits, setDigits] = useState<string[]>(Array(6).fill(''));
   const [success, setSuccess] = useState(false);
@@ -73,20 +73,18 @@ export function EmailVerificationPage() {
     setLoading(true);
     try {
       const { reset_token: verifyToken } = await userApi.approveCode(code, operationId, VERIFY_EMAIL_KEY);
-      const { success, access_token, refresh_token } = await userApi.verifyEmail(verifyToken);
-      if (success) {
-        tokenStorage.setTokens(access_token, refresh_token);
-      }
-      setSuccess(true);
-      setError(false);
-      setTimeout(() => { window.location.href = '/' }, 2000);
+      const { access_token, refresh_token } = await userApi.verifyEmail(verifyToken);
+      tokenStorage.setTokens(access_token, refresh_token);
+      sessionStorage.removeItem(SENT_KEY);
+      const updatedUser = await refreshUser();
+      if (!updatedUser?.is_active) setError(true);
     } catch {
       setError(true);
       setSuccess(false);
     } finally {
       setLoading(false);
     }
-  }, [operationId]);
+  }, [operationId, refreshUser]);
 
   const resetEmail = useCallback(async (newEmail: string) => {
     if (!showChangeEmailModal) return;

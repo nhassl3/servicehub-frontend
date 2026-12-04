@@ -238,12 +238,14 @@
     "next": "Next \u2192"
   },
   "login": {
+    "or": "or",
     "title": "Welcome back",
     "subtitle": "Sign in to your ServiceHub account",
     "username": "Username",
     "password": "Password",
     "signIn": "Sign In",
     "signingIn": "Signing in\u2026",
+    "oauthFailed": "Could not sign in with Yandex.",
     "noAccount": "Don't have an account?",
     "signUp": "Sign up",
     "invalidCredentials": "Invalid username or password",
