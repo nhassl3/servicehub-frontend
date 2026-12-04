@@ -3,7 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { authApi, oauthApi } from '../api/auth'
 import { userApi } from '../api/users'
 import { tokenStorage } from '../store/tokenStorage'
-import type { User } from '../types'
+import type { AuthTokens, User } from '../types'
 
 const CACHED_USER_KEY = 'sh_cached_user';
 
@@ -41,7 +41,6 @@ interface AuthContextValue {
   isEmailVerified: boolean;
   doLogin: () => Promise<void>;
   setUser: (value: React.SetStateAction<User | null>) => void;
-  oAuthLogin: (accessToken: string) => Promise<void>;
   login: (username: string, password: string) => Promise<void>;
   resetPassword: (resetToken: string, newPassword: string) => Promise<void>;
   register: (data: { username: string; email: string; password: string; full_name: string }) => Promise<void>;
@@ -58,7 +57,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return cached ? JSON.parse(cached) : null;
   });
   const [isLoading, setIsLoading] = useState(true);
-  const isHandlingOAuth = useRef(false);
+  const oauthLoginRequest = useRef<Promise<AuthTokens> | null>(null);
 
   const cacheUser = useCallback((u: User | null) => {
     if (u) {
@@ -111,20 +110,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [cacheUser]);
 
   useEffect(() => {
-    const search = new URLSearchParams(window.location.search);
-    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-    const accessToken =
-      search.get('access_token') || search.get('token') || search.get('accessToken') || search.get('oauth_token') ||
-      hash.get('access_token') || hash.get('token') || hash.get('accessToken') || hash.get('oauth_token');
+    if (!oauthLoginRequest.current) {
+      const search = new URLSearchParams(window.location.search);
+      const hash = new URLSearchParams(window.location.hash.slice(1));
+      const accessToken =
+        search.get('access_token') || search.get('token') || search.get('accessToken') || search.get('oauth_token') ||
+        hash.get('access_token') || hash.get('token') || hash.get('accessToken') || hash.get('oauth_token');
 
-    if (!accessToken) return;
+      if (!accessToken) return;
 
-    isHandlingOAuth.current = true;
-    window.history.replaceState(null, '', window.location.pathname);
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+      // Reuse the request when StrictMode runs the effect again after the URL is cleaned.
+      oauthLoginRequest.current = authApi.oAuthLogin(accessToken);
+    }
 
     let cancelled = false;
-    setIsLoading(true);
-    authApi.oAuthLogin(accessToken)
+    oauthLoginRequest.current
       .then((data) => {
         if (cancelled) return;
         tokenStorage.setTokens(data.access_token, data.refresh_token);
@@ -137,13 +138,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(null);
         cacheUser(null);
       })
-      .finally(() => { if (!cancelled) setIsLoading(false); });
+      .finally(() => {
+        if (cancelled) return;
+        oauthLoginRequest.current = null;
+        window.sessionStorage.removeItem('autoLogin');
+        setIsLoading(false);
+      });
 
     return () => { cancelled = true; };
   }, [cacheUser]);
 
   useEffect(() => {
-    if (isHandlingOAuth.current) return;
+    if (oauthLoginRequest.current) return;
     let cancelled = false;
     const token = tokenStorage.getAccessToken();
     if (!token) { setIsLoading(false); return; }
@@ -193,13 +199,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await oauthApi.doLogin();
   }, []);
 
-  const oAuthLogin = useCallback(async (accessToken: string) => {
-    const data = await authApi.oAuthLogin(accessToken);
-    tokenStorage.setTokens(data.access_token, data.refresh_token);
-    setUser(data.user);
-    cacheUser(data.user);
-  }, [cacheUser]);
-
   const login = useCallback(async (username: string, password: string) => {
     const data = await authApi.login({ username, password });
     tokenStorage.setTokens(data.access_token, data.refresh_token);
@@ -247,7 +246,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isEmailVerified,
       doLogin,
       setUser,
-      oAuthLogin,
       login,
       resetPassword,
       register,

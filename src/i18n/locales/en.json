@@ -245,6 +245,7 @@
     "password": "Password",
     "signIn": "Sign In",
     "signingIn": "Signing in\u2026",
+    "oauthFailed": "Could not sign in with Yandex.",
     "noAccount": "Don't have an account?",
     "signUp": "Sign up",
     "invalidCredentials": "Invalid username or password",

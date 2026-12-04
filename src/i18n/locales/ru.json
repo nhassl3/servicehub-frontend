@@ -251,6 +251,7 @@
     "password": "Пароль",
     "signIn": "Войти",
     "signingIn": "Вход…",
+    "oauthFailed": "Не удалось войти через Яндекс.",
     "noAccount": "Нет аккаунта?",
     "signUp": "Зарегистрироваться",
     "invalidCredentials": "Неверный логин или пароль",
