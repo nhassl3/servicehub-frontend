@@ -45,7 +45,7 @@ interface AuthContextValue {
   resetPassword: (resetToken: string, newPassword: string) => Promise<void>;
   register: (data: { username: string; email: string; password: string; full_name: string }) => Promise<void>;
   logout: () => Promise<void>;
-  refreshUser: () => Promise<void>;
+  refreshUser: () => Promise<User | null>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -73,12 +73,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null);
       cacheUser(null);
       setIsLoading(false);
-      return;
+      return null;
     }
     try {
       const { user } = await authApi.getMe();
       setUser(user);
       cacheUser(user);
+      return user;
     } catch (err) {
       const axiosErr = err as AxiosError<{ message?: string }>;
       const status = axiosErr?.response?.status;
@@ -107,6 +108,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setIsLoading(false);
     }
+    return null;
   }, [cacheUser]);
 
   useEffect(() => {

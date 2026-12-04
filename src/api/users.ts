@@ -33,9 +33,13 @@ export const userApi = {
     return res.data;
   },
 
-  verifyEmail: async (verifyToken: string): Promise<{ success: boolean; access_token: string; refresh_token: string }> => {
-    const res = await userClient.post('/api/v1/users/me/verify-email', { verify_token: verifyToken });
-    return res.data;
+  verifyEmail: async (verifyToken: string): Promise<{ access_token: string; refresh_token: string }> => {
+    const { data } = await userClient.post('/api/v1/users/me/verify-email', { verify_token: verifyToken });
+    const { access_token, refresh_token } = data;
+    if (typeof access_token !== 'string' || !access_token || typeof refresh_token !== 'string' || !refresh_token) {
+      throw new Error('Email verification did not return session tokens');
+    }
+    return { access_token, refresh_token };
   },
 	
 	uploadAvatar: async(file: File): Promise<{user: User}> => {
